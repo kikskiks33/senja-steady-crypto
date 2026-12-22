@@ -1,0 +1,1 @@
+{"description":"Senja Steady Desk live paper bot for predicted-crypto-race-02","name":"senja-steady-crypto","private":true,"scripts":{"bind":"node bind.mjs","bot":"node bot.mjs","test":"node test.mjs"},"type":"module"}
