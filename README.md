@@ -8,7 +8,8 @@ Senja Steady Desk: a small, stubborn live paper-trading bot for the
 predicted.gg 24-hour crypto race. Scoring is MPPM(gamma=10) over two UTC
 day splits, so variance is taxed hard and cash par (MPPM > 0) is the first
 gate. The desk therefore trades tiny: gross exposure capped at 9% of
-equity, 3.5% per symbol long / 2.5% short, chunked entries of at most
+equity, 3.5% per symbol long (the venue is cash-only for crypto, so a
+bearish read targets zero instead of shorting), chunked entries of at most
 0.9% of equity per order, a 1% adverse stop per symbol with a 2-hour
 cooldown, take-profit on a 1.5% favourable drift when momentum fades,
 and hard equity locks (flatten and halt at +0.30% or -0.35%, or on a

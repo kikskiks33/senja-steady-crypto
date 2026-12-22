@@ -10,8 +10,10 @@
 // Signal (hourly Kraken candles, the same feed family predicted.gg marks
 // crypto from): EMA12 vs EMA26 for trend, MACD histogram for momentum,
 // RSI14 to avoid chasing stretched moves, and volume as a confirmation.
-// That is the house technical method, shrunk to race size. Long and short
-// both allowed, shorts a touch smaller because squeezes are rude.
+// That is the house technical method, shrunk to race size. The venue is
+// cash-only for crypto (verified live: a short sell is refused with
+// reason cash_only), so a bearish score means target zero, sit in cash,
+// never an actual short order.
 //
 // Every race order is tagged mf1.<commit8>.<n>. The counter lives in the
 // state file so a restart never reuses an id.
@@ -323,7 +325,8 @@ async function tick(state) {
     const read = reads.get(m.symbol);
     if (!read) continue;
     let frac = targetFrac(read.score);
-    frac = Math.max(-SHORT_CAP, Math.min(PER_SYMBOL_CAP, frac));
+    // cash-only venue: bearish reads flatten to zero instead of shorting
+    frac = Math.max(0, Math.min(PER_SYMBOL_CAP, frac));
     if ((state.cooldownUntil[m.symbol] || 0) > Date.now()) frac = 0;
     targets.set(m.symbol, frac);
     gross += Math.abs(frac);
@@ -370,7 +373,7 @@ async function tick(state) {
   // in, trim 15% of the biggest position and let the next tick re-add it if
   // the signal still holds. Two honest fills, negligible risk change.
   const hoursIn = (Date.now() - Date.parse('2026-12-21T21:15:00Z')) / 3600000;
-  if (state.orders < 16 && hoursIn > 3 && Date.now() - state.lastPulse > 90 * 60 * 1000) {
+  if (state.orders < 16 && hoursIn > 3 && Date.now() - state.lastPulse > 45 * 60 * 1000) {
     let biggest = null;
     for (const [symbol, pos] of positions) {
       const price = prices.get(symbol);
